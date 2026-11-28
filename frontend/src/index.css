@@ -1,16 +1,18 @@
 :root {
-  --bg: #f7f4e8;
+  --bg: #fff9ed;
   --card: #ffffff;
-  --text: #183326;
-  --muted: #69786d;
-  --line: #e4e5d5;
-  --primary: #17472f;
-  --primary-dark: #103823;
-  --primary-soft: #edf3df;
-  --danger: #bc2f36;
-  --danger-soft: #fff0ed;
-  --warn: #a56a12;
-  --warn-soft: #fff4dc;
+  --text: #20351f;
+  --muted: #687664;
+  --line: #e4e8d9;
+  --primary: #246b1f;
+  --primary-dark: #184b18;
+  --primary-soft: #edf5e5;
+  --brand-lime: #91c522;
+  --brand-orange: #ef8717;
+  --danger: #c62828;
+  --danger-soft: #fff0ec;
+  --warn: #a75e08;
+  --warn-soft: #fff2df;
   --blue: #3e6e9a;
   --blue-soft: #eaf2f8;
   --radius: 18px;
@@ -20,14 +22,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141a16;
+    --bg: #141b14;
     --card: #1d2620;
     --text: #edf3ec;
     --muted: #a1afa4;
     --line: #303d34;
-    --primary: #66ae7c;
-    --primary-dark: #9bd1a8;
-    --primary-soft: #243b2c;
+    --primary: #347f2a;
+    --primary-dark: #286321;
+    --primary-soft: #263d23;
+    --brand-lime: #a2d83e;
+    --brand-orange: #ffad4a;
     --danger: #f08a7f;
     --danger-soft: #402724;
     --warn: #e6b759;
@@ -51,8 +55,8 @@ body,
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 92% 4%, rgba(247, 201, 72, 0.16), transparent 25rem),
-    radial-gradient(circle at 4% 96%, rgba(188, 47, 54, 0.055), transparent 22rem),
+    radial-gradient(circle at 92% 4%, color-mix(in srgb, var(--brand-lime) 14%, transparent), transparent 25rem),
+    radial-gradient(circle at 4% 96%, color-mix(in srgb, var(--brand-orange) 7%, transparent), transparent 22rem),
     var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -479,10 +483,10 @@ textarea:focus {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 .toast-ok {
-  background: #2f7d32;
+  background: var(--primary-dark);
 }
 .toast-error {
-  background: #c62828;
+  background: var(--danger);
 }
 
 /* ---------- login ---------- */
@@ -896,17 +900,17 @@ textarea:focus {
 }
 .login {
   background:
-    radial-gradient(circle at 12% 12%, rgba(247, 201, 72, 0.24), transparent 25rem),
-    radial-gradient(circle at 88% 86%, rgba(188, 47, 54, 0.10), transparent 24rem),
-    linear-gradient(145deg, #fbfaf3 0%, #f2efdc 100%);
+    radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--brand-lime) 22%, transparent), transparent 25rem),
+    radial-gradient(circle at 88% 86%, color-mix(in srgb, var(--brand-orange) 10%, transparent), transparent 24rem),
+    linear-gradient(145deg, #fffdf6 0%, var(--bg) 100%);
 }
 .login-card {
   position: relative;
   overflow: hidden;
   padding: 34px;
-  border: 1px solid rgba(23, 71, 47, 0.10);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 28px;
-  box-shadow: 0 28px 80px rgba(23, 71, 47, 0.14);
+  box-shadow: 0 28px 80px color-mix(in srgb, var(--primary-dark) 14%, transparent);
 }
 .login-card::before {
   content: "";
@@ -915,7 +919,7 @@ textarea:focus {
   height: 128px;
   right: -72px;
   top: -72px;
-  border: 22px solid rgba(247, 201, 72, 0.26);
+  border: 22px solid color-mix(in srgb, var(--brand-lime) 26%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -963,7 +967,7 @@ textarea:focus {
 .account-switch button.active {
   background: var(--card);
   color: var(--primary);
-  box-shadow: 0 4px 14px rgba(23, 71, 47, 0.10);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-dark) 10%, transparent);
 }
 .login-kicker {
   margin: 0;
@@ -995,9 +999,10 @@ textarea:focus {
 .login-logo {
   width: 88px;
   height: 88px;
-  border: 5px solid #fff;
+  border: 4px solid var(--card);
   border-radius: 26px;
-  box-shadow: 0 14px 28px rgba(23, 71, 47, 0.18);
+  object-fit: cover;
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--primary-dark) 18%, transparent);
 }
 .product-tile {
   min-height: 112px;
@@ -1284,9 +1289,9 @@ textarea:focus {
   border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--line));
   border-radius: calc(var(--radius) + 4px);
   background:
-    radial-gradient(circle at 88% 20%, rgba(247, 201, 72, 0.30), transparent 13rem),
-    radial-gradient(circle at 96% 100%, rgba(188, 47, 54, 0.08), transparent 12rem),
-    linear-gradient(120deg, var(--card), #f1f3df);
+    radial-gradient(circle at 88% 20%, color-mix(in srgb, var(--brand-lime) 24%, transparent), transparent 13rem),
+    radial-gradient(circle at 96% 100%, color-mix(in srgb, var(--brand-orange) 9%, transparent), transparent 12rem),
+    linear-gradient(120deg, var(--card), var(--primary-soft));
 }
 .dashboard-hero::after {
   content: '';
