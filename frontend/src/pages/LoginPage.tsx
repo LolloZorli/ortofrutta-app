@@ -105,7 +105,7 @@ export default function LoginPage() {
     <main className="login">
       <form className="card login-card" onSubmit={submit}>
         <div className="login-brand">
-          <img className="login-logo" src="/icon.svg" alt="Ortofrutta" />
+          <img className="login-logo" src="/icon-512.png" alt="Ortofrutta" />
           <div>
             <h1>Ortofrutta</h1>
             <p>Fresco, semplice, vicino a te.</p>

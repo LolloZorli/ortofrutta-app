@@ -50,7 +50,7 @@ export default function Layout() {
     <div className="app">
       <header className="topbar">
         <h1>
-          <img src="/icon.svg" alt="" />
+          <img src="/icon-512.png" alt="" />
           <span>{TITLES[pathname] ?? 'Ortofrutta'}</span>
         </h1>
         {profile && (
@@ -71,7 +71,7 @@ export default function Layout() {
       </main>
       <nav className="tabbar" aria-label="Navigazione principale">
         <div className="nav-brand">
-          <img src="/icon.svg" alt="" />
+          <img src="/icon-512.png" alt="" />
           <span>Ortofrutta<small>Gestione negozio</small></span>
         </div>
         {tabs.map((t) => (

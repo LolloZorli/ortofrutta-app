@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ortofrutta-shell-v1'
-const APP_SHELL = ['/', '/icon.svg', '/icon-192.png', '/icon-512.png']
+const CACHE_NAME = 'ortofrutta-shell-v2'
+const APP_SHELL = ['/', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
