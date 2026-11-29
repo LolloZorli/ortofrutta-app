@@ -75,6 +75,13 @@ export default function ProductsPage() {
                     {p.origin ? ` · ${p.origin}` : ''}
                     {p.vatRate !== null ? ` · IVA ${p.vatRate}%` : ''}
                   </div>
+                  {(p.variety || p.cultivationMethod || p.qualityGrade || p.packagingType || p.storageCondition) && (
+                    <div className="item-sub">
+                      {[p.variety, p.cultivationMethod, p.qualityGrade, p.packagingType, p.storageCondition]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                  )}
                   {p.barcode && <div className="item-sub">Codice a barre · {p.barcode}</div>}
                 </div>
                 <div style={{ textAlign: 'right' }}>
@@ -129,6 +136,11 @@ function toRequest(p: Product) {
     minStock: p.minStock,
     originId: p.originId,
     vatRateId: p.vatRateId,
+    varietyId: p.varietyId,
+    cultivationMethodId: p.cultivationMethodId,
+    qualityGradeId: p.qualityGradeId,
+    packagingTypeId: p.packagingTypeId,
+    storageConditionId: p.storageConditionId,
   }
 }
 
@@ -141,6 +153,11 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
   const [unitId, setUnitId] = useState<number | ''>(product?.unitId ?? lookups.UNIT[0]?.id ?? '')
   const [vatRateId, setVatRateId] = useState<number | ''>(product?.vatRateId ?? lookups.VAT_RATE[0]?.id ?? '')
   const [originId, setOriginId] = useState<number | ''>(product?.originId ?? '')
+  const [varietyId, setVarietyId] = useState<number | ''>(product?.varietyId ?? '')
+  const [cultivationMethodId, setCultivationMethodId] = useState<number | ''>(product?.cultivationMethodId ?? '')
+  const [qualityGradeId, setQualityGradeId] = useState<number | ''>(product?.qualityGradeId ?? '')
+  const [packagingTypeId, setPackagingTypeId] = useState<number | ''>(product?.packagingTypeId ?? '')
+  const [storageConditionId, setStorageConditionId] = useState<number | ''>(product?.storageConditionId ?? '')
   const [price, setPrice] = useState(product ? String(product.salePrice) : '')
   const [minStock, setMinStock] = useState(product ? String(product.minStock) : '0')
   const [busy, setBusy] = useState(false)
@@ -152,6 +169,19 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
     rates.push({ id: product.vatRateId, name: `IVA ${product.vatRate ?? '?'}% (non più attiva)` })
   }
   const origins = optionsWithCurrent(lookups.ORIGIN, product?.originId, product?.origin)
+  const varieties = optionsWithCurrent(lookups.VARIETY, product?.varietyId, product?.variety)
+  const cultivationMethods = optionsWithCurrent(
+    lookups.CULTIVATION_METHOD,
+    product?.cultivationMethodId,
+    product?.cultivationMethod,
+  )
+  const qualityGrades = optionsWithCurrent(lookups.QUALITY_GRADE, product?.qualityGradeId, product?.qualityGrade)
+  const packagingTypes = optionsWithCurrent(lookups.PACKAGING_TYPE, product?.packagingTypeId, product?.packagingType)
+  const storageConditions = optionsWithCurrent(
+    lookups.STORAGE_CONDITION,
+    product?.storageConditionId,
+    product?.storageCondition,
+  )
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -171,6 +201,11 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
         minStock: min,
         originId: originId === '' ? null : originId,
         vatRateId,
+        varietyId: varietyId === '' ? null : varietyId,
+        cultivationMethodId: cultivationMethodId === '' ? null : cultivationMethodId,
+        qualityGradeId: qualityGradeId === '' ? null : qualityGradeId,
+        packagingTypeId: packagingTypeId === '' ? null : packagingTypeId,
+        storageConditionId: storageConditionId === '' ? null : storageConditionId,
       }
       if (product) await api.put(`/products/${product.id}`, { ...body, active: product.active })
       else await api.post('/products', body)
@@ -226,6 +261,17 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
           <input value={minStock} onChange={(e) => setMinStock(e.target.value)} inputMode="decimal" />
         </Field>
         <Field label="Origine (facoltativa)">{select(originId, setOriginId, origins, '—')}</Field>
+        <Field label="Varietà (facoltativa)">{select(varietyId, setVarietyId, varieties, '—')}</Field>
+        <Field label="Metodo di coltivazione (facoltativo)">
+          {select(cultivationMethodId, setCultivationMethodId, cultivationMethods, '—')}
+        </Field>
+        <Field label="Qualità (facoltativa)">{select(qualityGradeId, setQualityGradeId, qualityGrades, '—')}</Field>
+        <Field label="Confezione (facoltativa)">
+          {select(packagingTypeId, setPackagingTypeId, packagingTypes, '—')}
+        </Field>
+        <Field label="Conservazione (facoltativa)">
+          {select(storageConditionId, setStorageConditionId, storageConditions, '—')}
+        </Field>
         <button className="btn btn-primary btn-block" disabled={busy}>
           Salva
         </button>

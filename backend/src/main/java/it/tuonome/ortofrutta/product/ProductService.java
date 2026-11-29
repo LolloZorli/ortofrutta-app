@@ -56,7 +56,8 @@ public class ProductService {
         validateBarcode(barcode, null);
         validateLookups(r, null);
         Product p = products.save(new Product(r.name(), r.categoryId(), r.unitId(), r.salePrice(),
-                r.minStock(), r.originId(), r.vatRateId(), barcode));
+                r.minStock(), r.originId(), r.vatRateId(), barcode, r.varietyId(), r.cultivationMethodId(),
+                r.qualityGradeId(), r.packagingTypeId(), r.storageConditionId()));
         if (r.active() != null) {
             p.setActive(r.active());
         }
@@ -75,7 +76,9 @@ public class ProductService {
         validateLookups(r, p);
         BigDecimal oldPrice = p.getSalePrice();
         String oldBarcode = p.getBarcode();
-        p.update(r.name(), r.categoryId(), r.unitId(), r.salePrice(), r.minStock(), r.originId(), r.vatRateId(), barcode);
+        p.update(r.name(), r.categoryId(), r.unitId(), r.salePrice(), r.minStock(), r.originId(), r.vatRateId(),
+                barcode, r.varietyId(), r.cultivationMethodId(), r.qualityGradeId(), r.packagingTypeId(),
+                r.storageConditionId());
         if (r.active() != null) {
             p.setActive(r.active());
         }
@@ -107,6 +110,21 @@ public class ProductService {
         check(LookupType.VAT_RATE, r.vatRateId(), current == null ? null : current.getVatRateId(), "Aliquota IVA");
         if (r.originId() != null) {
             check(LookupType.ORIGIN, r.originId(), current == null ? null : current.getOriginId(), "Origine");
+        }
+        checkOptional(LookupType.VARIETY, r.varietyId(), current == null ? null : current.getVarietyId(), "Varietà");
+        checkOptional(LookupType.CULTIVATION_METHOD, r.cultivationMethodId(),
+                current == null ? null : current.getCultivationMethodId(), "Metodo di coltivazione");
+        checkOptional(LookupType.QUALITY_GRADE, r.qualityGradeId(),
+                current == null ? null : current.getQualityGradeId(), "Qualità");
+        checkOptional(LookupType.PACKAGING_TYPE, r.packagingTypeId(),
+                current == null ? null : current.getPackagingTypeId(), "Confezione");
+        checkOptional(LookupType.STORAGE_CONDITION, r.storageConditionId(),
+                current == null ? null : current.getStorageConditionId(), "Conservazione");
+    }
+
+    private void checkOptional(LookupType type, Long id, Long currentId, String what) {
+        if (id != null) {
+            check(type, id, currentId, what);
         }
     }
 
@@ -143,7 +161,12 @@ public class ProductService {
                 p.getSalePrice(), p.getMinStock(),
                 p.getOriginId(), lookups.name(LookupType.ORIGIN, p.getOriginId()),
                 p.getVatRateId(), lookups.vatRate(p.getVatRateId()),
-                p.isActive(), stock, low, p.getBarcode());
+                p.isActive(), stock, low, p.getBarcode(),
+                p.getVarietyId(), lookups.name(LookupType.VARIETY, p.getVarietyId()),
+                p.getCultivationMethodId(), lookups.name(LookupType.CULTIVATION_METHOD, p.getCultivationMethodId()),
+                p.getQualityGradeId(), lookups.name(LookupType.QUALITY_GRADE, p.getQualityGradeId()),
+                p.getPackagingTypeId(), lookups.name(LookupType.PACKAGING_TYPE, p.getPackagingTypeId()),
+                p.getStorageConditionId(), lookups.name(LookupType.STORAGE_CONDITION, p.getStorageConditionId()));
     }
 
     private Product find(Long id) {

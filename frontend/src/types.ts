@@ -89,6 +89,11 @@ export type LookupTypeName =
   | 'PROVINCE'
   | 'CITY'
   | 'STREET_TYPE'
+  | 'VARIETY'
+  | 'CULTIVATION_METHOD'
+  | 'QUALITY_GRADE'
+  | 'PACKAGING_TYPE'
+  | 'STORAGE_CONDITION'
 
 export interface LookupItem {
   id: number
@@ -127,6 +132,16 @@ export interface Product {
   origin: string | null
   vatRateId: number
   vatRate: number | null
+  varietyId: number | null
+  variety: string | null
+  cultivationMethodId: number | null
+  cultivationMethod: string | null
+  qualityGradeId: number | null
+  qualityGrade: string | null
+  packagingTypeId: number | null
+  packagingType: string | null
+  storageConditionId: number | null
+  storageCondition: string | null
   active: boolean
   stock: number
   lowStock: boolean

@@ -22,11 +22,23 @@ public final class ProductDtos {
             Long originId,
             @NotNull Long vatRateId,
             Boolean active,
-            @Size(max = 32) String barcode
+            @Size(max = 32) String barcode,
+            Long varietyId,
+            Long cultivationMethodId,
+            Long qualityGradeId,
+            Long packagingTypeId,
+            Long storageConditionId
     ) {
         public Request(String name, Long categoryId, Long unitId, BigDecimal salePrice,
                        BigDecimal minStock, Long originId, Long vatRateId, Boolean active) {
-            this(name, categoryId, unitId, salePrice, minStock, originId, vatRateId, active, null);
+            this(name, categoryId, unitId, salePrice, minStock, originId, vatRateId, active, null,
+                    null, null, null, null, null);
+        }
+
+        public Request(String name, Long categoryId, Long unitId, BigDecimal salePrice,
+                       BigDecimal minStock, Long originId, Long vatRateId, Boolean active, String barcode) {
+            this(name, categoryId, unitId, salePrice, minStock, originId, vatRateId, active, barcode,
+                    null, null, null, null, null);
         }
     }
 
@@ -38,7 +50,12 @@ public final class ProductDtos {
             BigDecimal salePrice, BigDecimal minStock,
             Long originId, String origin,
             Long vatRateId, BigDecimal vatRate,
-            boolean active, BigDecimal stock, boolean lowStock, String barcode
+            boolean active, BigDecimal stock, boolean lowStock, String barcode,
+            Long varietyId, String variety,
+            Long cultivationMethodId, String cultivationMethod,
+            Long qualityGradeId, String qualityGrade,
+            Long packagingTypeId, String packagingType,
+            Long storageConditionId, String storageCondition
     ) {
     }
 }

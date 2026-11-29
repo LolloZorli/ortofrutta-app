@@ -33,6 +33,35 @@ class ApiFlowTest extends IntegrationTestBase {
     }
 
     @Test
+    void productClassificationsCanBeSelectedAndReadBack() throws Exception {
+        String auth = admin();
+        String payload = "{\"name\":\"Pere Abate classificate\",\"categoryId\":"
+                + lookupId(auth, "CATEGORY", "FRUTTA") + ",\"unitId\":" + lookupId(auth, "UNIT", "KG")
+                + ",\"salePrice\":2.20,\"vatRateId\":" + lookupId(auth, "VAT_RATE", "IVA_4")
+                + ",\"varietyId\":" + lookupId(auth, "VARIETY", "PEAR_ABATE")
+                + ",\"cultivationMethodId\":" + lookupId(auth, "CULTIVATION_METHOD", "ORGANIC")
+                + ",\"qualityGradeId\":" + lookupId(auth, "QUALITY_GRADE", "EXTRA")
+                + ",\"packagingTypeId\":" + lookupId(auth, "PACKAGING_TYPE", "CRATE")
+                + ",\"storageConditionId\":" + lookupId(auth, "STORAGE_CONDITION", "REFRIGERATED") + "}";
+
+        String body = mvc.perform(post("/api/products").header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.variety").value("Pera — Abate"))
+                .andExpect(jsonPath("$.cultivationMethod").value("Biologico"))
+                .andExpect(jsonPath("$.qualityGrade").value("Extra"))
+                .andExpect(jsonPath("$.packagingType").value("Cassetta"))
+                .andExpect(jsonPath("$.storageCondition").value("Refrigerato"))
+                .andReturn().getResponse().getContentAsString();
+
+        long productId = json(body).get("id").asLong();
+        mvc.perform(get("/api/products/" + productId).header(AUTH, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.varietyId").isNumber())
+                .andExpect(jsonPath("$.storageConditionId").isNumber());
+    }
+
+    @Test
     void receiptSaleAndWasteUpdateStock() throws Exception {
         String auth = admin();
         long cash = lookupId(auth, "PAYMENT_METHOD", "CASH");
