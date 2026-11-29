@@ -17,7 +17,12 @@ public enum LookupType {
     REGION("regions", "Regioni", false, false),
     PROVINCE("provinces", "Province", false, false),
     CITY("cities", "Città", false, false),
-    STREET_TYPE("street_types", "Tipi di via", false, false);
+    STREET_TYPE("street_types", "Tipi di via", false, false),
+    VARIETY("product_varieties", "Varietà prodotto", false, false),
+    CULTIVATION_METHOD("cultivation_methods", "Metodi di coltivazione", false, false),
+    QUALITY_GRADE("quality_grades", "Qualità prodotto", false, false),
+    PACKAGING_TYPE("packaging_types", "Confezioni", false, false),
+    STORAGE_CONDITION("storage_conditions", "Conservazione", false, false);
 
     private final String table;
     private final String label;

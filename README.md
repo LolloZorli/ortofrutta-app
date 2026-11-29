@@ -20,15 +20,17 @@ Gestionale web per negozi di frutta e verdura, utilizzabile da computer, tablet 
 |---|---|
 | Dashboard | Consultare una panoramica operativa e raggiungere le funzioni abilitate per il proprio ruolo. |
 | Cassa | Registrare vendite con più prodotti, quantità, metodo di pagamento e cliente; consultare le vendite e stornarle con una motivazione se autorizzati. |
-| Prodotti e catalogo | Gestire descrizione, categoria, codice a barre, unità di misura, origine, prezzo, IVA e soglia minima di scorta. |
+| Prodotti e catalogo | Gestire descrizione, categoria, codice a barre, unità di misura, origine, varietà, coltivazione, qualità, confezione, conservazione, prezzo, IVA e soglia minima di scorta. |
 | Magazzino | Registrare arrivi, lotti, costi e scadenze; fare inventari e registrare scarti; consultare giacenze e movimenti. |
 | Fornitori e ordini | Gestire i fornitori e preparare ordini di acquisto; registrare l'invio e poi la merce effettivamente ricevuta. |
 | Clienti e prenotazioni | Gestire le anagrafiche, creare prenotazioni in negozio e seguirne preparazione, ritiro, consegna o annullamento. |
 | Portale clienti | Registrarsi una sola volta, scegliere un negozio, cercare il catalogo e inviare ordini per ritiro o consegna. |
 | Consegne | Configurare per negozio città servite, costo, minimo d'ordine e fasce orarie con capacità massima. |
 | Report | Consultare vendite e margini per prodotto, scarti, suggerimenti di riordino, corrispettivi e chiusure contanti. |
-| Amministrazione | Gestire utenti, richieste di accesso, ruoli, permessi e tipologiche come categorie, unità, IVA, metodi di pagamento e indirizzi. |
+| Amministrazione | Gestire utenti, richieste di accesso, ruoli, permessi e tipologiche come categorie, unità, IVA, metodi di pagamento, classificazioni prodotto e indirizzi. |
 | Registro attività | Consultare le operazioni amministrative e gestionali registrate dall'applicazione. |
+
+Le tipologiche iniziali comprendono anche varietà ortofrutticole, metodi di coltivazione, classi qualitative, confezioni e condizioni di conservazione. Queste classificazioni sono facoltative sulla scheda prodotto; l'amministratore può aggiungere o disattivare valori e quelli già assegnati restano leggibili sui prodotti esistenti.
 
 L'interfaccia è una PWA installabile. Il service worker conserva la shell dell'interfaccia per rendere possibile il caricamento offline delle pagine già visitate; autenticazione, catalogo aggiornato, cassa, ordini e tutte le altre operazioni richiedono comunque il backend online.
 

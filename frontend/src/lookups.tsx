@@ -16,6 +16,11 @@ const EMPTY: Lookups = {
   PROVINCE: [],
   CITY: [],
   STREET_TYPE: [],
+  VARIETY: [],
+  CULTIVATION_METHOD: [],
+  QUALITY_GRADE: [],
+  PACKAGING_TYPE: [],
+  STORAGE_CONDITION: [],
 }
 
 interface LookupsState {
