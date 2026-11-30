@@ -50,9 +50,12 @@ public class UserJwtAuthenticationConverter implements Converter<Jwt, AbstractAu
             }
             return new JwtAuthenticationToken(jwt, customerAuthorities, user.getUsername());
         }
+        if (!membership.isEnabled() || !membership.isApproved()) {
+            throw new BadCredentialsException("Utente non valido o disattivato in questa azienda");
+        }
 
-        CompanyMembership membership = memberships.findActiveByCompanyAndUsername(
-                        CompanyContext.requireId(), jwt.getSubject())
+        CompanyMembership membership = memberships.findByCompanyAndUserId(
+                        CompanyContext.requireId(), user.getId())
                 .orElseThrow(() -> new BadCredentialsException("Utente non valido o disattivato"));
 
         List<GrantedAuthority> authorities = new ArrayList<>();
