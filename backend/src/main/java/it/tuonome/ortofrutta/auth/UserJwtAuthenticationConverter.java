@@ -18,7 +18,8 @@ import java.util.List;
 /**
  * Trasforma un token valido in un'autenticazione con i permessi attuali, letti dal database per gli utenti aziendali.
  * Gli account cliente globali ricevono solo le tre autorizzazioni del portale clienti.
- * - utente inesistente o disattivato: token rifiutato (401);
+ * - utente inesistente o disattivato: token rifiutato (401); senza membership nel negozio selezionato,
+ *   il token resta valido ma senza permessi aziendali (le API protette rispondono 403);
  * - utente che deve cambiare password: nessun permesso, può usare solo /api/auth/me e /api/auth/change-password;
  * - altrimenti: l'autorità "ACCESS" (utente attivo) più un'autorità per ogni permesso del suo ruolo.
  */
@@ -53,7 +54,13 @@ public class UserJwtAuthenticationConverter implements Converter<Jwt, AbstractAu
 
         CompanyMembership membership = memberships.findActiveByCompanyAndUsername(
                         CompanyContext.requireId(), jwt.getSubject())
-                .orElseThrow(() -> new BadCredentialsException("Utente non valido o disattivato"));
+                .orElse(null);
+        if (membership == null) {
+            // A valid employee token without membership in the selected company is an authorization
+            // mismatch, not an invalid credential. Empty authorities make protected APIs return 403
+            // without making the frontend discard the user's valid session for their own company.
+            return new JwtAuthenticationToken(jwt, List.of(), user.getUsername());
+        }
 
         List<GrantedAuthority> authorities = new ArrayList<>();
         if (!user.isMustChangePassword()) {

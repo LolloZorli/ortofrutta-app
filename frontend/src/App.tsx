@@ -50,7 +50,9 @@ export default function App() {
               ? <Navigate to={canAny('CUSTOMER_ORDER_READ') ? '/area-clienti' : '/altro'} replace />
               : canAny('STOCK_READ', 'SALES_CREATE', 'REPORTS_VIEW', 'SUPPLIER_ORDERS_MANAGE')
                 ? <DashboardPage /> : <Navigate to="/altro" replace />} />
-            <Route path="area-clienti" element={<Guard perm="CUSTOMER_ORDER_READ"><CustomerPortalPage /></Guard>} />
+            <Route path="area-clienti" element={profile.roleCode === 'CUSTOMER'
+              ? <Guard perm="CUSTOMER_ORDER_READ"><CustomerPortalPage /></Guard>
+              : <Navigate to={canAny('RESERVATIONS_MANAGE') ? '/prenotazioni' : '/altro'} replace />} />
             <Route path="altro" element={<MorePage />} />
 
             <Route path="cassa" element={<Guard perm="SALES_CREATE"><CassaPage /></Guard>} />

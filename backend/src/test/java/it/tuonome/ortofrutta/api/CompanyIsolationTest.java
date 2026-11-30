@@ -92,6 +92,11 @@ class CompanyIsolationTest extends IntegrationTestBase {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
         mvc.perform(get("/api/customer-orders/mine").header(AUTH, customer).header(COMPANY, slugB))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        // A valid company token used against another shop is forbidden, but must not be treated as an invalid login.
+        mvc.perform(get("/api/customer-orders/mine").header(AUTH, adminA).header(COMPANY, slugB))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/reports/dashboard").header(AUTH, adminA).header(COMPANY, slugA))
+                .andExpect(status().isOk());
         mvc.perform(post("/api/customer-orders/mine").header(AUTH, customer).header(COMPANY, slugB)
                         .contentType(JSON).content("{\"pickupDate\":\"" + LocalDate.now().plusDays(1)
                                 + "\",\"notes\":null,\"lines\":[{\"productId\":" + productB + ",\"quantity\":1}]}"))

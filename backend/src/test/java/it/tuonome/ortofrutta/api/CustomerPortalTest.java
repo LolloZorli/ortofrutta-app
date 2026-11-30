@@ -24,6 +24,13 @@ class CustomerPortalTest extends IntegrationTestBase {
     private static final String JSON = MediaType.APPLICATION_JSON_VALUE;
 
     @Test
+    void companyAccountCannotOpenThePersonalCustomerOrderFeed() throws Exception {
+        mvc.perform(get("/api/customer-orders/mine").header(AUTH, admin()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("I miei ordini è disponibile solo per gli account cliente"));
+    }
+
+    @Test
     void customerCannotRequestDeliveryOutsideLazio() throws Exception {
         String admin = admin();
         long productId = createProduct(admin, "Consegna libera " + System.nanoTime(), "KG", "2.00", "IVA_4");

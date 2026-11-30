@@ -81,6 +81,9 @@ public class CustomerOrderService {
 
     public List<CustomerOrderDtos.Response> myOrders(String username) {
         AppUser user = users.findByUsername(username).orElseThrow(() -> new NotFoundException("Account", null));
+        if (!user.isCustomerAccount()) {
+            throw new BusinessException("I miei ordini è disponibile solo per gli account cliente");
+        }
         CompanyMembership membership = memberships.findByCompanyAndUserId(CompanyContext.requireId(), user.getId())
                 .orElse(null);
         if (membership == null || membership.getCustomerId() == null) return List.of();
