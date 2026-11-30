@@ -140,6 +140,15 @@ function OrderCard({ order: o, canManage, onChanged, onReceive }: { order: Suppl
             <button className="btn btn-primary btn-sm" disabled={busy} onClick={sendWhatsapp}>
               Invia su WhatsApp
             </button>
+            {o.supplierEmail && (
+              <button
+                className="btn btn-sm"
+                disabled={busy}
+                onClick={() => act(() => api.post(`/supplier-orders/${o.id}/send-email`), 'Ordine inviato via email')}
+              >
+                Invia via email
+              </button>
+            )}
             <button
               className="btn btn-sm"
               disabled={busy}

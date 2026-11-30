@@ -20,6 +20,7 @@ import it.tuonome.ortofrutta.sale.SaleItem;
 import it.tuonome.ortofrutta.sale.SaleService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.time.format.DateTimeFormatter;
+import it.tuonome.ortofrutta.notification.NotificationService;
 
 /**
  * Ordini dei clienti: NEW → READY → PICKED_UP/DELIVERED.
@@ -49,11 +52,12 @@ public class CustomerOrderService {
     private final RoleRepository roles;
     private final JdbcClient jdbc;
     private final DeliveryService delivery;
+    private final ApplicationEventPublisher events;
 
     public CustomerOrderService(CustomerOrderRepository orders, CustomerRepository customers,
                                 ProductRepository products, SaleService sales, LookupService lookups, UserRepository users,
                                 CompanyMembershipRepository memberships, RoleRepository roles, JdbcClient jdbc,
-                                DeliveryService delivery) {
+                                DeliveryService delivery, ApplicationEventPublisher events) {
         this.orders = orders;
         this.customers = customers;
         this.products = products;
@@ -64,6 +68,7 @@ public class CustomerOrderService {
         this.roles = roles;
         this.jdbc = jdbc;
         this.delivery = delivery;
+        this.events = events;
     }
 
     /** Aperte: tutte. Storico: le ultime 100. */
@@ -133,7 +138,9 @@ public class CustomerOrderService {
         }
         applyDeliveryTerms(order, request.fulfillmentType(), request.deliveryCity(), request.pickupDate(),
                 request.deliverySlotId(), subtotal);
-        return CustomerOrderDtos.Response.from(orders.save(order), lookups);
+        CustomerOrder saved = orders.save(order);
+        notifyOrder(saved, true);
+        return CustomerOrderDtos.Response.from(saved, lookups);
     }
 
     @Transactional
@@ -155,7 +162,9 @@ public class CustomerOrderService {
             subtotal = subtotal.add(l.quantity().multiply(price));
         }
         applyDeliveryTerms(order, r.fulfillmentType(), r.deliveryCity(), r.pickupDate(), r.deliverySlotId(), subtotal);
-        return CustomerOrderDtos.Response.from(orders.save(order), lookups);
+        CustomerOrder saved = orders.save(order);
+        notifyOrder(saved, true);
+        return CustomerOrderDtos.Response.from(saved, lookups);
     }
 
     @Transactional
@@ -165,6 +174,7 @@ public class CustomerOrderService {
             throw new BusinessException("Solo una prenotazione nuova può essere segnata come pronta");
         }
         o.setStatus(CustomerOrderStatus.READY);
+        notifyOrder(o, false);
         return CustomerOrderDtos.Response.from(o, lookups);
     }
 
@@ -182,6 +192,7 @@ public class CustomerOrderService {
         }
         sales.create(items, paymentMethodId, o.getCustomer().getId());
         o.setStatus(CustomerOrderStatus.PICKED_UP);
+        notifyOrder(o, false);
         return CustomerOrderDtos.Response.from(o, lookups);
     }
 
@@ -196,6 +207,7 @@ public class CustomerOrderService {
         }
         sales.create(items, paymentMethodId, o.getCustomer().getId(), o.getDeliveryFee());
         o.setStatus(CustomerOrderStatus.DELIVERED);
+        notifyOrder(o, false);
         return CustomerOrderDtos.Response.from(o, lookups);
     }
 
@@ -206,11 +218,12 @@ public class CustomerOrderService {
             throw new BusinessException("Questa prenotazione è già chiusa");
         }
         o.setStatus(CustomerOrderStatus.CANCELLED);
+        notifyOrder(o, true);
         return CustomerOrderDtos.Response.from(o, lookups);
     }
 
     private CustomerOrder find(Long id) {
-        return orders.findById(id).orElseThrow(() -> new NotFoundException("Prenotazione", id));
+        return orders.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Prenotazione", id));
     }
 
     private Long customerIdFor(String username) {
@@ -237,6 +250,44 @@ public class CustomerOrderService {
                 ? user.getUsername() : user.getDisplayName(), user.getPhone(), null, null));
         memberships.save(new CompanyMembership(CompanyContext.requireId(), user, customerRole, customer.getId()));
         return customer.getId();
+    }
+
+    private void notifyOrder(CustomerOrder order, boolean alertStore) {
+        Long companyId = CompanyContext.requireId();
+        String customerEmail = jdbc.sql("""
+                select coalesce(c.email, u.email)
+                from customers c
+                left join company_memberships m on m.customer_id = c.id and m.company_id = c.company_id
+                left join users u on u.id = m.user_id
+                where c.company_id = :companyId and c.id = :customerId
+                order by case when c.email is not null then 0 else 1 end
+                limit 1
+                """).param("companyId", companyId).param("customerId", order.getCustomer().getId())
+                .query(String.class).optional().orElse(null);
+        String companyName = jdbc.sql("select name from companies where id = :id")
+                .param("id", companyId).query(String.class).optional().orElse("il negozio");
+        String items = order.getLines().stream()
+                .map(line -> line.getProduct().getName() + ": " + line.getQuantity().stripTrailingZeros().toPlainString()
+                        + " " + lookups.unitLabel(line.getProduct().getUnitId()))
+                .collect(java.util.stream.Collectors.joining("\n"));
+        BigDecimal subtotal = order.getLines().stream()
+                .map(line -> line.getQuantity().multiply(line.getUnitPrice()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal total = subtotal.add(order.getDeliveryFee() == null ? BigDecimal.ZERO : order.getDeliveryFee())
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+        String status = switch (order.getStatus()) {
+            case NEW -> "ricevuto";
+            case READY -> "pronto";
+            case PICKED_UP -> "ritirato";
+            case DELIVERED -> "consegnato";
+            case CANCELLED -> "annullato";
+        };
+        String fulfillment = order.isDelivery() ? "Consegna" : "Ritiro";
+        if (order.getDeliverySlot() != null) fulfillment += " (" + order.getDeliverySlot() + ")";
+        events.publishEvent(new NotificationService.CustomerOrderNotice(companyId, customerEmail,
+                order.getCustomer().getName(), companyName, order.getId(), status, fulfillment,
+                order.getPickupDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), items,
+                total.toPlainString() + " €", alertStore));
     }
 
     private static void validateDelivery(FulfillmentType type, String address, String city, String postalCode, String phone) {

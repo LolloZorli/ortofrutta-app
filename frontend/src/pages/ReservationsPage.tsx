@@ -19,6 +19,7 @@ const STATUS: Record<ReservationStatus, { label: string; tone: 'blue' | 'green' 
 
 export default function ReservationsPage() {
   const [onlyOpen, setOnlyOpen] = useState(true)
+  const [search, setSearch] = useState('')
   const [creating, setCreating] = useState(false)
   const { data, loading, error, reload } = useLoad<Reservation[]>(
     () => api.get(`/customer-orders?onlyOpen=${onlyOpen}`),
@@ -27,6 +28,12 @@ export default function ReservationsPage() {
 
   if (loading && !data) return <Loading />
   if (error || !data) return <ErrorBox message={error ?? 'Nessun dato'} onRetry={reload} />
+
+  const normalizedSearch = search.trim().toLocaleLowerCase('it-IT')
+  const visibleOrders = data.filter((order) => !normalizedSearch || [
+    order.customerName, order.customerPhone, order.deliveryAddress, order.deliveryCity,
+    order.pickupDate, ...order.lines.map((line) => line.productName),
+  ].some((value) => value?.toLocaleLowerCase('it-IT').includes(normalizedSearch)))
 
   return (
     <div className="stack">
@@ -42,11 +49,15 @@ export default function ReservationsPage() {
         </button>
       </div>
 
-      {data.length === 0 ? (
-        <Empty>{onlyOpen ? 'Nessuna prenotazione aperta.' : 'Nessuna prenotazione.'}</Empty>
+      <Field label="Cerca per cliente, prodotto, telefono o data">
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Es. Rossi, mele, 2026-12-01" />
+      </Field>
+
+      {visibleOrders.length === 0 ? (
+        <Empty>{data.length === 0 ? (onlyOpen ? 'Nessuna prenotazione aperta.' : 'Nessuna prenotazione.') : 'Nessun ordine corrisponde alla ricerca.'}</Empty>
       ) : (
         <div className="list">
-          {data.map((r) => (
+          {visibleOrders.map((r) => (
             <ReservationCard key={r.id} reservation={r} onChanged={reload} />
           ))}
         </div>
@@ -197,6 +208,7 @@ function NewReservationModal({ onClose, onCreated }: { onClose: () => void; onCr
   const [newCustomer, setNewCustomer] = useState(false)
   const [newName, setNewName] = useState('')
   const [newPhone, setNewPhone] = useState('')
+  const [newEmail, setNewEmail] = useState('')
   const [pickupDate, setPickupDate] = useState(tomorrowIso())
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [streetType, setStreetType] = useState('')
@@ -253,7 +265,9 @@ function NewReservationModal({ onClose, onCreated }: { onClose: () => void; onCr
     try {
       let id = Number(customerId)
       if (newCustomer) {
-        const created = await api.post<Customer>('/customers', { name: newName.trim(), phone: newPhone.trim() || null })
+        const created = await api.post<Customer>('/customers', {
+          name: newName.trim(), phone: newPhone.trim() || null, email: newEmail.trim() || null,
+        })
         id = created.id
       }
       await api.post('/customer-orders', {
@@ -283,6 +297,9 @@ function NewReservationModal({ onClose, onCreated }: { onClose: () => void; onCr
             </Field>
             <Field label="Telefono (facoltativo)">
               <input value={newPhone} onChange={(e) => setNewPhone(e.target.value)} inputMode="tel" />
+            </Field>
+            <Field label="Email per gli aggiornamenti (facoltativa)">
+              <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} type="email" />
             </Field>
             <button type="button" className="btn btn-sm" onClick={() => setNewCustomer(false)}>
               Scegli un cliente esistente
