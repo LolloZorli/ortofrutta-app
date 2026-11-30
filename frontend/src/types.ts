@@ -161,6 +161,7 @@ export interface Customer {
   id: number
   name: string
   phone: string | null
+  email: string | null
   notes: string | null
   typeId: number | null
   type: string | null
@@ -216,6 +217,7 @@ export interface SupplierOrder {
   supplierId: number
   supplierName: string
   supplierPhone: string | null
+  supplierEmail: string | null
   status: SupplierOrderStatus
   createdAt: string
   sentAt: string | null

@@ -49,6 +49,11 @@ public class SupplierOrderController {
         return hide(service.send(id), auth);
     }
 
+    @PostMapping("/{id}/send-email")
+    public SupplierOrderDtos.Response sendByEmail(@PathVariable Long id, Authentication auth) {
+        return hide(service.sendByEmail(id), auth);
+    }
+
     @PostMapping("/{id}/receive")
     public SupplierOrderDtos.Response receive(@PathVariable Long id,
                                               @Valid @RequestBody(required = false) SupplierOrderDtos.ReceiveRequest request,

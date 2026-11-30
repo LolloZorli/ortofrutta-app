@@ -152,7 +152,7 @@ function ContactForm({ kind, contact, onClose, onSaved }: { kind: Kind; contact:
       phone: phone.trim() || null,
       notes: notes.trim() || null,
     }
-    if (kind === 'supplier') body.email = email.trim() || null
+    body.email = email.trim() || null
     body.typeId = typeId === '' ? null : typeId
     try {
       if (contact) await api.put(`${cfg.path}/${contact.id}`, body)
@@ -184,11 +184,9 @@ function ContactForm({ kind, contact, onClose, onSaved }: { kind: Kind; contact:
         <Field label="Telefono / WhatsApp">
           <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
         </Field>
-        {kind === 'supplier' && (
-          <Field label="Email">
-            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" />
-          </Field>
-        )}
+        <Field label="Email">
+          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" />
+        </Field>
         <Field label="Note">
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
         </Field>

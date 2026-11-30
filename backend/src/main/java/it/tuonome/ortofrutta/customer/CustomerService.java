@@ -27,14 +27,14 @@ public class CustomerService {
     @Transactional
     public CustomerDtos.Response create(CustomerDtos.Request r) {
         checkType(r.typeId(), null);
-        return toResponse(customers.save(new Customer(r.name(), r.phone(), r.notes(), r.typeId())));
+        return toResponse(customers.save(new Customer(r.name(), r.phone(), r.email(), r.notes(), r.typeId())));
     }
 
     @Transactional
     public CustomerDtos.Response update(Long id, CustomerDtos.Request r) {
         Customer c = customers.findById(id).orElseThrow(() -> new NotFoundException("Cliente", id));
         checkType(r.typeId(), c.getTypeId());
-        c.update(r.name(), r.phone(), r.notes(), r.typeId());
+        c.update(r.name(), r.phone(), r.email(), r.notes(), r.typeId());
         return toResponse(c);
     }
 
@@ -45,7 +45,7 @@ public class CustomerService {
     }
 
     private CustomerDtos.Response toResponse(Customer c) {
-        return new CustomerDtos.Response(c.getId(), c.getName(), c.getPhone(), c.getNotes(),
+        return new CustomerDtos.Response(c.getId(), c.getName(), c.getPhone(), c.getEmail(), c.getNotes(),
                 c.getTypeId(), lookups.name(LookupType.CUSTOMER_TYPE, c.getTypeId()));
     }
 

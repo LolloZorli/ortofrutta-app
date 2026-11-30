@@ -29,6 +29,7 @@ Gestionale web per negozi di frutta e verdura, utilizzabile da computer, tablet 
 | Report | Consultare vendite e margini per prodotto, scarti, suggerimenti di riordino, corrispettivi e chiusure contanti. |
 | Amministrazione | Gestire utenti, richieste di accesso, ruoli, permessi e tipologiche come categorie, unità, IVA, metodi di pagamento, classificazioni prodotto e indirizzi. |
 | Registro attività | Consultare le operazioni amministrative e gestionali registrate dall'applicazione. |
+| Avvisi automatici | Ricevere aggiornamenti email per i nuovi ordini cliente e i cambi di stato; inviare via email gli ordini ai fornitori e ricevere un riepilogo giornaliero di scorte, scadenze e ordini da seguire. |
 
 Le tipologiche iniziali comprendono anche varietà ortofrutticole, metodi di coltivazione, classi qualitative, confezioni e condizioni di conservazione. Queste classificazioni sono facoltative sulla scheda prodotto; l'amministratore può aggiungere o disattivare valori e quelli già assegnati restano leggibili sui prodotti esistenti.
 
@@ -76,6 +77,8 @@ Il personale può creare una prenotazione per un cliente registrato in negozio. 
 Gli ordini iniziano come **nuovi** e possono essere segnati **pronti**. Il ritiro li chiude come **ritirati**; la consegna a domicilio li chiude come **consegnati**; gli ordini ancora aperti possono essere annullati. Il completamento registra una vendita, applica il metodo di pagamento scelto dall'operatore e scarica la merce dal magazzino. Fino al completamento, gli ordini aperti riservano la quantità richiesta.
 
 Per la consegna gli indirizzi usano le tipologiche territoriali iniziali del Lazio. Ogni negozio può configurare le proprie città, il costo e l'importo minimo d'ordine, oltre alle fasce e alla capacità di consegna. Le opzioni disponibili dipendono da configurazione, data e posti residui.
+
+Se è configurato un server SMTP, il cliente riceve email quando l'ordine viene ricevuto, preparato, ritirato, consegnato o annullato. Per gli ordini creati dal personale si può inserire l'email nella scheda cliente; per gli ordini del portale viene usata l'email dell'account. I nuovi ordini e gli annullamenti sono segnalati anche ai destinatari gestionali configurati. Gli ordini ai fornitori possono essere inviati dalla schermata tramite email o tramite WhatsApp (apertura del messaggio precompilato, da confermare nell'app WhatsApp).
 
 ### Report e chiusure
 
@@ -171,11 +174,11 @@ I valori predefiniti in `application.yml` e `docker-compose.yml` sono per lo svi
 | `VITE_API_BASE_URL` | Base URL del backend usata durante la build frontend; in Compose l'API passa invece dal reverse proxy Nginx. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Server SMTP per recupero password e notifiche email. |
 | `PASSWORD_RESET_BASE_URL`, `PASSWORD_RESET_TOKEN_TTL` | URL frontend e durata del link di recupero password (predefinita: 30 minuti). |
-| `NOTIFICATION_RECIPIENT_EMAILS`, `NOTIFICATION_CRON` | Destinatari e orario degli avvisi email su scorte sotto soglia e lotti in scadenza. |
+| `NOTIFICATION_RECIPIENT_EMAILS`, `NOTIFICATION_CRON` | Destinatari di riserva e orario dei riepiloghi email giornalieri su scorte, scadenze e ordini da seguire. |
 | `SPRING_PROFILES_ACTIVE` | Profilo Spring; `demo` abilita i dati di prova, `prod` è usato dal deploy Render. |
 | `DEMO_STAFF_PASSWORD`, `DEMO_MANAGER_PASSWORD`, `DEMO_WAREHOUSE_PASSWORD` | Password demo configurabili per commesso, responsabile e magazziniere. |
 
-Il reset password e gli avvisi email non possono essere recapitati senza un SMTP valido. Il backend usa il profilo `prod` su Render; non attivare il profilo `demo` in produzione.
+Il reset password e gli avvisi email non possono essere recapitati senza un SMTP valido. `NOTIFICATION_RECIPIENT_EMAILS` accetta uno o più indirizzi separati da virgola; `NOTIFICATION_CRON` imposta l'orario degli avvisi giornalieri (predefinito: 08:00, fuso `Europe/Rome`). I riepiloghi includono ordini cliente in scadenza oggi o domani e ordini ai fornitori ancora aperti dopo due giorni. Gli invii automatici WhatsApp richiedono un provider ufficiale e credenziali aziendali, non inclusi nel progetto. Il backend usa il profilo `prod` su Render; non attivare il profilo `demo` in produzione.
 
 ## Test e controlli
 

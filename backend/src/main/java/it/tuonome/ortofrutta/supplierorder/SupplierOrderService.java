@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import it.tuonome.ortofrutta.notification.NotificationService;
 
 @Service
 @Transactional(readOnly = true)
@@ -30,16 +31,18 @@ public class SupplierOrderService {
     private final StockService stock;
     private final LookupService lookups;
     private final AuditService audit;
+    private final NotificationService notifications;
 
     public SupplierOrderService(SupplierOrderRepository orders, SupplierRepository suppliers,
                                 ProductRepository products, StockService stock,
-                                LookupService lookups, AuditService audit) {
+                                LookupService lookups, AuditService audit, NotificationService notifications) {
         this.orders = orders;
         this.suppliers = suppliers;
         this.products = products;
         this.stock = stock;
         this.lookups = lookups;
         this.audit = audit;
+        this.notifications = notifications;
     }
 
     public PageResponse<SupplierOrderDtos.Response> list(Pageable pageable) {
@@ -68,12 +71,32 @@ public class SupplierOrderService {
     @Transactional
     public SupplierOrderDtos.Response send(Long id) {
         SupplierOrder o = find(id);
-        if (o.getStatus() != SupplierOrderStatus.DRAFT) {
+        markSent(o);
+        return SupplierOrderDtos.Response.from(o, lookups);
+    }
+
+    @Transactional
+    public SupplierOrderDtos.Response sendByEmail(Long id) {
+        SupplierOrder o = find(id);
+        String email = o.getSupplier().getEmail();
+        if (email == null || email.isBlank()) {
+            throw new BusinessException("Aggiungi prima l'email del fornitore nella sua scheda");
+        }
+        String items = o.getLines().stream()
+                .map(line -> line.getProduct().getName() + ": " + line.getQuantity().stripTrailingZeros().toPlainString()
+                        + " " + lookups.unitLabel(line.getProduct().getUnitId()))
+                .collect(Collectors.joining("\n"));
+        notifications.sendSupplierOrder(email, o.getSupplier().getName(), o.getId(), items, o.getNotes());
+        markSent(o);
+        return SupplierOrderDtos.Response.from(o, lookups);
+    }
+
+    private void markSent(SupplierOrder order) {
+        if (order.getStatus() != SupplierOrderStatus.DRAFT) {
             throw new BusinessException("Solo un ordine in bozza può essere inviato");
         }
-        o.markSent();
-        audit.record("ORDER_SEND", "SUPPLIER_ORDER", id, o.getSupplier().getName());
-        return SupplierOrderDtos.Response.from(o, lookups);
+        order.markSent();
+        audit.record("ORDER_SEND", "SUPPLIER_ORDER", order.getId(), order.getSupplier().getName());
     }
 
     /**

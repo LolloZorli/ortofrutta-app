@@ -101,7 +101,7 @@ public class SaleService {
 
     @Transactional
     public SaleDtos.Response voidSale(Long id, String reason) {
-        Sale sale = find(id);
+        Sale sale = sales.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Vendita", id));
         if (sale.getStatus() == SaleStatus.VOIDED) {
             throw new BusinessException("Questa vendita è già stata stornata");
         }

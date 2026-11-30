@@ -50,7 +50,7 @@ public final class SupplierOrderDtos {
     }
 
     public record Response(
-            Long id, Long supplierId, String supplierName, String supplierPhone,
+            Long id, Long supplierId, String supplierName, String supplierPhone, String supplierEmail,
             SupplierOrderStatus status, Instant createdAt, Instant sentAt, Instant receivedAt,
             String notes, List<LineResponse> lines, BigDecimal total
     ) {
@@ -63,7 +63,7 @@ public final class SupplierOrderDtos {
                     .map(l -> l.quantity().multiply(l.unitCost()))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             return new Response(o.getId(), o.getSupplier().getId(), o.getSupplier().getName(),
-                    o.getSupplier().getPhone(), o.getStatus(), o.getCreatedAt(), o.getSentAt(),
+                    o.getSupplier().getPhone(), o.getSupplier().getEmail(), o.getStatus(), o.getCreatedAt(), o.getSentAt(),
                     o.getReceivedAt(), o.getNotes(), lines, total);
         }
 
@@ -72,7 +72,7 @@ public final class SupplierOrderDtos {
             List<LineResponse> noCost = lines.stream()
                     .map(l -> new LineResponse(l.id(), l.productId(), l.productName(), l.unit(), l.quantity(), null))
                     .toList();
-            return new Response(id, supplierId, supplierName, supplierPhone, status, createdAt, sentAt,
+            return new Response(id, supplierId, supplierName, supplierPhone, supplierEmail, status, createdAt, sentAt,
                     receivedAt, notes, noCost, null);
         }
     }
