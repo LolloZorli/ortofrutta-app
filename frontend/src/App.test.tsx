@@ -58,7 +58,6 @@ vi.mock('./pages/CustomerPortalPage', () => ({ default: () => <div data-testid="
 vi.mock('./pages/DeliverySettingsPage', () => ({ default: () => <div data-testid="page-delivery-settings" /> }))
 
 const guardedRoutes = [
-  ['/area-clienti', 'page-customer-portal', ['CUSTOMER_ORDER_READ']],
   ['/cassa', 'page-cassa', ['SALES_CREATE']],
   ['/magazzino', 'page-stock', ['STOCK_READ']],
   ['/ordini', 'page-supplier-orders', ['SUPPLIER_ORDER_CREATE', 'SUPPLIER_ORDERS_MANAGE']],
@@ -163,5 +162,12 @@ describe('application routing', () => {
     cleanup()
     openRoute('/not-a-page', ['STOCK_READ'])
     expect(await screen.findByTestId('page-dashboard')).toBeTruthy()
+  })
+
+  it('keeps the customer order portal out of business accounts', async () => {
+    openRoute('/area-clienti', ['CUSTOMER_ORDER_READ', 'RESERVATIONS_MANAGE'], 'ADMIN')
+    expect(await screen.findByTestId('page-reservations')).toBeTruthy()
+    expect(screen.queryByTestId('page-customer-portal')).toBeNull()
+    expect(screen.queryByRole('link', { name: /I miei ordini/ })).toBeNull()
   })
 })
