@@ -252,8 +252,8 @@ class RolesTest extends IntegrationTestBase {
                         .content("{\"roleId\":" + staffRole + ",\"enabled\":false}"))
                 .andExpect(status().isOk());
 
-        // il token è ancora "valido", ma l'utente non lo è più
-        mvc.perform(get("/api/products").header(AUTH, anna)).andExpect(status().isUnauthorized());
+        // La membership aziendale è disattivata: il token resta valido, ma l'API protetta nega l'accesso.
+        mvc.perform(get("/api/products").header(AUTH, anna)).andExpect(status().isForbidden());
         mvc.perform(post("/api/auth/login").contentType(JSON)
                         .content("{\"username\":\"anna\",\"password\":\"miaPassword1\"}"))
                 .andExpect(status().isUnauthorized());
