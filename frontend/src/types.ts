@@ -165,6 +165,8 @@ export interface Customer {
   notes: string | null
   typeId: number | null
   type: string | null
+  whatsappOptIn: boolean
+  whatsappOptInAt: string | null
 }
 
 /** Costo e fornitore sono null per chi non ha il permesso di vederli. */

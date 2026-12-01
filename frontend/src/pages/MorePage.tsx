@@ -11,10 +11,18 @@ interface Item {
   label: string
   /** Compare solo a chi ha almeno uno di questi permessi. */
   perms: string[]
+  /** Permessi aggiuntivi che devono essere tutti presenti. */
+  requiresAll?: string[]
 }
 
 const ITEMS: Item[] = [
   { to: '/prodotti', label: '🥕 Prodotti e prezzi di listino', perms: ['PRODUCTS_WRITE'] },
+  {
+    to: '/broadcast-whatsapp',
+    label: '📣 Aggiornamenti prodotti WhatsApp',
+    perms: ['CUSTOMERS_MANAGE', 'RESERVATIONS_MANAGE'],
+    requiresAll: ['PRODUCTS_READ', 'PRODUCTS_WRITE'],
+  },
   { to: '/fornitori', label: '🚚 Fornitori', perms: ['SUPPLIERS_READ', 'SUPPLIERS_MANAGE'] },
   { to: '/clienti', label: '👥 Clienti', perms: ['CUSTOMERS_MANAGE', 'RESERVATIONS_MANAGE'] },
   { to: '/consegne', label: '🚚 Zone e fasce di consegna', perms: ['RESERVATIONS_MANAGE'] },
@@ -27,9 +35,9 @@ const ITEMS: Item[] = [
 ]
 
 export default function MorePage() {
-  const { profile, canAny, logout } = useAuth()
+  const { profile, can, canAny, logout } = useAuth()
   const [changing, setChanging] = useState(false)
-  const visible = ITEMS.filter((i) => canAny(...i.perms))
+  const visible = ITEMS.filter((i) => canAny(...i.perms) && (i.requiresAll ?? []).every(can))
 
   return (
     <div className="stack">

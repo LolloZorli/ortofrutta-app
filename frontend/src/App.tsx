@@ -16,6 +16,7 @@ const SupplierOrdersPage = lazy(() => import('./pages/SupplierOrdersPage'))
 const ReservationsPage = lazy(() => import('./pages/ReservationsPage'))
 const ContactsPage = lazy(() => import('./pages/ContactsPage'))
 const ProductsPage = lazy(() => import('./pages/ProductsPage'))
+const ProductBroadcastPage = lazy(() => import('./pages/ProductBroadcastPage'))
 const ReportPage = lazy(() => import('./pages/ReportPage'))
 const CorrispettiviPage = lazy(() => import('./pages/CorrispettiviPage'))
 const AuditPage = lazy(() => import('./pages/AuditPage'))
@@ -69,6 +70,16 @@ export default function App() {
               element={<Guard perm={['SUPPLIERS_READ', 'SUPPLIERS_MANAGE']}><ContactsPage kind="supplier" /></Guard>}
             />
             <Route path="prodotti" element={<Guard perm="PRODUCTS_WRITE"><ProductsPage /></Guard>} />
+            <Route
+              path="broadcast-whatsapp"
+              element={
+                <Guard perm="PRODUCTS_WRITE">
+                  <Guard perm="PRODUCTS_READ">
+                    <Guard perm={['CUSTOMERS_MANAGE', 'RESERVATIONS_MANAGE']}><ProductBroadcastPage /></Guard>
+                  </Guard>
+                </Guard>
+              }
+            />
             <Route path="report" element={<Guard perm="REPORTS_VIEW"><ReportPage /></Guard>} />
             <Route path="corrispettivi" element={<Guard perm="REPORTS_VIEW"><CorrispettiviPage /></Guard>} />
             <Route path="registro" element={<Guard perm="AUDIT_VIEW"><AuditPage /></Guard>} />

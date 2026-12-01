@@ -17,6 +17,8 @@ interface Contact {
   notes: string | null
   typeId?: number | null
   type?: string | null
+  whatsappOptIn?: boolean
+  whatsappOptInAt?: string | null
 }
 
 type Kind = 'supplier' | 'customer'
@@ -89,6 +91,12 @@ export default function ContactsPage({ kind }: { kind: Kind }) {
                 {c.type && <Chip tone="blue">{c.type}</Chip>}
               </div>
               <div className="item-sub">{[c.phone, c.email].filter(Boolean).join(' · ') || 'Nessun contatto'}</div>
+              {kind === 'customer' && c.whatsappOptIn && (
+                <>
+                  <Chip tone="green">WhatsApp autorizzato</Chip>
+                  {c.whatsappOptInAt && <div className="item-sub">Consenso registrato {dateTimeIt(c.whatsappOptInAt)}</div>}
+                </>
+              )}
               {c.notes && <div className="item-sub">{c.notes}</div>}
               <div className="row wrap" style={{ marginTop: 10 }}>
                 {c.phone && (
@@ -140,6 +148,7 @@ function ContactForm({ kind, contact, onClose, onSaved }: { kind: Kind; contact:
   const [email, setEmail] = useState(contact?.email ?? '')
   const [notes, setNotes] = useState(contact?.notes ?? '')
   const [typeId, setTypeId] = useState<number | ''>(contact?.typeId ?? '')
+  const [whatsappOptIn, setWhatsappOptIn] = useState(contact?.whatsappOptIn ?? false)
   const [busy, setBusy] = useState(false)
   const lookupTypes = kind === 'supplier' ? lookups.SUPPLIER_TYPE : lookups.CUSTOMER_TYPE
   const types = optionsWithCurrent(lookupTypes, contact?.typeId, contact?.type)
@@ -147,13 +156,14 @@ function ContactForm({ kind, contact, onClose, onSaved }: { kind: Kind; contact:
   async function submit(e: FormEvent) {
     e.preventDefault()
     setBusy(true)
-    const body: Record<string, string | number | null> = {
+    const body: Record<string, string | number | null | boolean> = {
       name: name.trim(),
       phone: phone.trim() || null,
       notes: notes.trim() || null,
     }
     body.email = email.trim() || null
     body.typeId = typeId === '' ? null : typeId
+    if (kind === 'customer') body.whatsappOptIn = whatsappOptIn
     try {
       if (contact) await api.put(`${cfg.path}/${contact.id}`, body)
       else await api.post(cfg.path, body)
@@ -182,8 +192,30 @@ function ContactForm({ kind, contact, onClose, onSaved }: { kind: Kind; contact:
           </select>
         </Field>
         <Field label="Telefono / WhatsApp">
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+          <input
+            value={phone}
+            onChange={(e) => {
+              const nextPhone = e.target.value
+              setPhone(nextPhone)
+              if (nextPhone.trim() !== phone.trim()) setWhatsappOptIn(false)
+            }}
+            inputMode="tel"
+          />
         </Field>
+        {kind === 'customer' && (
+          <>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={whatsappOptIn}
+                disabled={!phone.trim()}
+                onChange={(e) => setWhatsappOptIn(e.target.checked)}
+              />
+              Il cliente ha dato consenso a ricevere aggiornamenti WhatsApp
+            </label>
+            <p className="muted">Attivalo solo dopo aver raccolto il consenso esplicito del cliente.</p>
+          </>
+        )}
         <Field label="Email">
           <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" />
         </Field>

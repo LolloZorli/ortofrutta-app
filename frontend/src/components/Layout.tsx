@@ -30,6 +30,7 @@ const TITLES: Record<string, string> = {
   '/area-clienti': 'Ordini online',
   '/altro': 'Altro',
   '/prodotti': 'Prodotti e prezzi',
+  '/broadcast-whatsapp': 'Aggiornamenti WhatsApp',
   '/fornitori': 'Fornitori',
   '/clienti': 'Clienti',
   '/report': 'Report',

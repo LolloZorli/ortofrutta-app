@@ -24,6 +24,7 @@ Gestionale web per negozi di frutta e verdura, utilizzabile da computer, tablet 
 | Magazzino | Registrare arrivi, lotti, costi e scadenze; fare inventari e registrare scarti; consultare giacenze e movimenti. |
 | Fornitori e ordini | Gestire i fornitori e preparare ordini di acquisto; registrare l'invio e poi la merce effettivamente ricevuta. |
 | Clienti e prenotazioni | Gestire le anagrafiche, creare prenotazioni in negozio e seguirne preparazione, ritiro, consegna o annullamento. |
+| Aggiornamenti WhatsApp | Preparare messaggi sui prodotti per gruppi di clienti consenzienti e aprire manualmente le chat WhatsApp già compilate, senza API o costi di invio automatico. |
 | Portale clienti | Registrarsi una sola volta, scegliere un negozio, cercare il catalogo e inviare ordini per ritiro o consegna. |
 | Consegne | Configurare per negozio città servite, costo, minimo d'ordine e fasce orarie con capacità massima. |
 | Report | Consultare vendite e margini per prodotto, scarti, suggerimenti di riordino, corrispettivi e chiusure contanti. |
@@ -79,6 +80,10 @@ Gli ordini iniziano come **nuovi** e possono essere segnati **pronti**. Il ritir
 Per la consegna gli indirizzi usano le tipologiche territoriali iniziali del Lazio. Ogni negozio può configurare le proprie città, il costo e l'importo minimo d'ordine, oltre alle fasce e alla capacità di consegna. Le opzioni disponibili dipendono da configurazione, data e posti residui.
 
 Se è configurato un server SMTP, il cliente riceve email quando l'ordine viene ricevuto, preparato, ritirato, consegnato o annullato. Per gli ordini creati dal personale si può inserire l'email nella scheda cliente; per gli ordini del portale viene usata l'email dell'account. I nuovi ordini e gli annullamenti sono segnalati anche ai destinatari gestionali configurati. Gli ordini ai fornitori possono essere inviati dalla schermata tramite email o tramite WhatsApp (apertura del messaggio precompilato, da confermare nell'app WhatsApp).
+
+### Aggiornamenti prodotto via WhatsApp
+
+Nella scheda cliente si può registrare o revocare il consenso a ricevere messaggi WhatsApp. La pagina **Aggiornamenti prodotti WhatsApp**, visibile a chi può gestire prodotti e clienti, filtra i destinatari consenzienti per tipologia, compone un messaggio con i prodotti selezionati e apre una chat WhatsApp precompilata per ciascun destinatario. L'operatore controlla il messaggio e lo invia manualmente; l'app non effettua invii automatici né usa provider a pagamento. I clienti senza numero o consenso attivo sono esclusi.
 
 ### Report e chiusure
 
@@ -178,7 +183,7 @@ I valori predefiniti in `application.yml` e `docker-compose.yml` sono per lo svi
 | `SPRING_PROFILES_ACTIVE` | Profilo Spring; `demo` abilita i dati di prova, `prod` è usato dal deploy Render. |
 | `DEMO_STAFF_PASSWORD`, `DEMO_MANAGER_PASSWORD`, `DEMO_WAREHOUSE_PASSWORD` | Password demo configurabili per commesso, responsabile e magazziniere. |
 
-Il reset password e gli avvisi email non possono essere recapitati senza un SMTP valido. `NOTIFICATION_RECIPIENT_EMAILS` accetta uno o più indirizzi separati da virgola; `NOTIFICATION_CRON` imposta l'orario degli avvisi giornalieri (predefinito: 08:00, fuso `Europe/Rome`). I riepiloghi includono ordini cliente in scadenza oggi o domani e ordini ai fornitori ancora aperti dopo due giorni. Gli invii automatici WhatsApp richiedono un provider ufficiale e credenziali aziendali, non inclusi nel progetto. Il backend usa il profilo `prod` su Render; non attivare il profilo `demo` in produzione.
+Il reset password e gli avvisi email non possono essere recapitati senza un SMTP valido. `NOTIFICATION_RECIPIENT_EMAILS` accetta uno o più indirizzi separati da virgola; `NOTIFICATION_CRON` imposta l'orario degli avvisi giornalieri (predefinito: 08:00, fuso `Europe/Rome`). I riepiloghi includono ordini cliente in scadenza oggi o domani e ordini ai fornitori ancora aperti dopo due giorni. I broadcast WhatsApp restano manuali; l'invio automatico richiederebbe un provider ufficiale e credenziali aziendali. Il backend usa il profilo `prod` su Render; non attivare il profilo `demo` in produzione.
 
 ## Test e controlli
 

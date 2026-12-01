@@ -5,6 +5,7 @@ import org.springframework.http.MediaType;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,6 +60,43 @@ class ApiFlowTest extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.varietyId").isNumber())
                 .andExpect(jsonPath("$.storageConditionId").isNumber());
+    }
+
+    @Test
+    void whatsappOptInIsRecordedAndCanBeWithdrawn() throws Exception {
+        String auth = admin();
+        String created = mvc.perform(post("/api/customers").header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Cliente WhatsApp\",\"phone\":\"3331234567\",\"whatsappOptIn\":true}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.whatsappOptIn").value(true))
+                .andExpect(jsonPath("$.whatsappOptInAt").isNotEmpty())
+                .andReturn().getResponse().getContentAsString();
+        long customerId = json(created).get("id").asLong();
+
+        mvc.perform(put("/api/customers/" + customerId).header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Cliente WhatsApp\",\"phone\":\"3331234567\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsappOptIn").value(true));
+
+        mvc.perform(put("/api/customers/" + customerId).header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Cliente WhatsApp\",\"phone\":\"3339999999\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsappOptIn").value(false));
+
+        mvc.perform(put("/api/customers/" + customerId).header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Cliente WhatsApp\",\"phone\":\"3339999999\",\"whatsappOptIn\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsappOptIn").value(true));
+
+        mvc.perform(put("/api/customers/" + customerId).header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Cliente WhatsApp\",\"phone\":\"3339999999\",\"whatsappOptIn\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsappOptIn").value(false))
+                .andExpect(jsonPath("$.whatsappOptInAt").value(org.hamcrest.Matchers.nullValue()));
+
+        mvc.perform(post("/api/customers").header(AUTH, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Senza numero\",\"whatsappOptIn\":true}"))
+                .andExpect(status().isConflict());
     }
 
     @Test

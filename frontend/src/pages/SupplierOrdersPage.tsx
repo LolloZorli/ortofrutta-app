@@ -8,6 +8,7 @@ import { useLoad, usePaged } from '../hooks'
 import { useToast } from '../toast'
 import { useAuth } from '../auth'
 import type { LowStockItem, PageResponse, Product, Supplier, SupplierOrder, SupplierOrderStatus } from '../types'
+import { whatsappLink } from '../whatsapp'
 
 const STATUS: Record<SupplierOrderStatus, { label: string; tone: 'gray' | 'blue' | 'green' | 'red' }> = {
   DRAFT: { label: 'Bozza', tone: 'gray' },
@@ -20,13 +21,6 @@ function orderText(o: SupplierOrder): string {
   const rows = o.lines.map((l) => `• ${l.productName}: ${qty(l.quantity, l.unit)}`)
   const notes = o.notes ? `\nNote: ${o.notes}` : ''
   return `Buongiorno, ordine del ${new Date().toLocaleDateString('it-IT')}:\n${rows.join('\n')}${notes}\nGrazie!`
-}
-
-/** Link WhatsApp: se il numero è senza prefisso internazionale si assume l'Italia (+39). */
-function whatsappLink(phone: string | null, text: string): string {
-  const digits = (phone ?? '').replace(/\D/g, '')
-  const number = digits && (digits.startsWith('39') || digits.length > 10) ? digits : digits ? `39${digits}` : ''
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`
 }
 
 export default function SupplierOrdersPage() {
