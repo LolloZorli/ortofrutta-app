@@ -51,15 +51,17 @@ public class UserJwtAuthenticationConverter implements Converter<Jwt, AbstractAu
             }
             return new JwtAuthenticationToken(jwt, customerAuthorities, user.getUsername());
         }
-
-        CompanyMembership membership = memberships.findActiveByCompanyAndUsername(
-                        CompanyContext.requireId(), jwt.getSubject())
+        CompanyMembership membership = memberships.findByCompanyAndUserId(
+                        CompanyContext.requireId(), user.getId())
                 .orElse(null);
         if (membership == null) {
             // A valid employee token without membership in the selected company is an authorization
-            // mismatch, not an invalid credential. Empty authorities make protected APIs return 403
-            // without making the frontend discard the user's valid session for their own company.
+            // mismatch, not an invalid credential. Empty authorities keep the user's session valid
+            // for any other company where they have an active membership.
             return new JwtAuthenticationToken(jwt, List.of(), user.getUsername());
+        }
+        if (!membership.isEnabled() || !membership.isApproved()) {
+            throw new BadCredentialsException("Utente non valido o disattivato in questa azienda");
         }
 
         List<GrantedAuthority> authorities = new ArrayList<>();
